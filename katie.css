@@ -1,58 +1,42 @@
-/* The site's launcher owns the corner except during an actual browser call. */
-body:not(.kat-native) chat-widget,body.kat-native .kat-launch,body:has(dialog[open],.shown) .kat-launch{display:none!important}
+body:has(dialog[open],.shown) .kat-launch{display:none!important}
 .kat-launch,.kat-panel{--edge:clamp(14px,2vw,28px);--floor:calc(var(--edge) + env(safe-area-inset-bottom));position:fixed;inset:auto var(--edge) var(--floor) auto;font-family:'DM Sans',sans-serif}
 .kat-launch{translate:0 calc(-1 * var(--lift,0px));z-index:45;display:flex;align-items:center;gap:10px;background:#0b2335;color:#fff;border:1px solid #75d6db;border-radius:45px;box-shadow:0 5px 30px #00182744,0 1px 5px #00182733;padding:5px;line-height:1.15}
 .kat-launch:hover{transform:translateY(-3px);box-shadow:0 8px 26px #00182760}
 .kat-tag{padding-inline-start:12px;text-align:left;display:grid;gap:3px}
 .kat-tag strong{font:800 16px/1.1 var(--display);letter-spacing:-.45px}
 .kat-tag span{font-size:12px;color:#90e5ef;font-weight:600}
-.kat-photo,.kat-badge,.kat-close,.kat-input button{display:grid;place-items:center;border-radius:50%;flex-shrink:0}
+.kat-photo,.kat-badge,.kat-close{display:grid;place-items:center;border-radius:50%;flex-shrink:0}
 .kat-photo{width:54px;height:54px;background:#0d5460;color:white;overflow:hidden}
 .kat-photo img{width:100%;height:100%;object-fit:cover}
 .kat-badge{position:absolute;bottom:-3px;right:-3px;width:27px;height:27px;background:var(--gold);color:var(--night);border:2px solid var(--night)}
 .kat-small .kat-tag,.kat-form .kat-tag{display:none}
 .kat-panel{margin:0;width:min(386px,100vw - 2 * var(--edge));max-width:none;max-height:calc(100dvh - var(--floor) - var(--edge));border:1px solid #b2cbd4;border-radius:24px;box-shadow:0 18px 66px #0018274d;overflow:hidden;color:var(--ink);font-size:15px;background:#fff}
 .kat-panel::backdrop{background:#04162752}
-.kat-inner{display:flex;flex-direction:column;height:min(595px,100dvh - var(--floor) - var(--edge) - 4px);line-height:1.42}
+.kat-inner{display:flex;flex-direction:column;height:min(650px,100dvh - var(--floor) - var(--edge) - 4px);line-height:1.42}
 .kat-head{display:flex;align-items:center;gap:12px;background:linear-gradient(116deg,#091a2a 16%,#0d4051);color:white;padding:17px 19px;flex:none}
 .kat-head strong{display:block;font:800 21px/1.23 var(--display);letter-spacing:-.6px}
 .kat-head span{font-size:14px;color:#bce8eb}
 .kat-head .kat-photo{width:48px;height:48px;border:2px solid var(--sea)}
 .kat-close{width:40px;height:40px;margin-left:auto;color:white;background:#ffffff14}
 .kat-close:hover{background:#ffffff28}
-.kat-tabs{display:flex;background:#edf3f5;gap:4px;border-radius:13px;padding:4px;margin:15px 16px 0;flex:none}
-.kat-tabs button,.kat-book,.kat-preview,.kat-micro button{display:flex;align-items:center;justify-content:center;font-weight:700;gap:7px}
-.kat-tabs button{min-height:40px;color:#395166;padding:0 8px;border-radius:10px;font-size:14px;flex:auto}
+.kat-tabs{display:flex;background:#edf3f5;gap:4px;border-radius:13px;padding:4px;margin:12px 14px 8px;flex:none}
+.kat-tabs button{display:flex;align-items:center;justify-content:center;font-weight:700;gap:7px}
+.kat-tabs button{min-height:44px;color:#395166;padding:0 8px;border-radius:10px;font-size:14px;flex:auto}
 .kat-tabs button[aria-pressed=true]{background:white;color:#005d69;box-shadow:0 1px 5px #061f3021}
 .kat-tabs button:hover{color:#005d69;background:#ffffffab}
-.kat-chat:not([hidden]){display:flex;flex:1;flex-direction:column;min-height:0}
-.kat-log,.kat-voice{flex:1;min-height:0;padding:18px 17px;overscroll-behavior:contain;overflow-y:auto;scrollbar-width:thin}
-.kat-log p{margin:0 0 11px;overflow-wrap:anywhere;white-space:pre-line;border-radius:16px;max-width:93%;padding:12px 15px;width:fit-content}
-.kat-log .kat-answer{background:#f0f5f6;border-bottom-left-radius:4px}
-.kat-answer small{display:block;color:#065b62;font-size:12px;line-height:1.4;font-weight:750;margin:0 0 7px}
-.kat-log .kat-request{background:#075f6c;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
-.kat-log .kat-wait{color:var(--quiet);font-size:14px;padding:4px 0}
-.kat-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
-.kat-choices button{border:1px solid #85c6cc;color:#005967;font-size:14px;font-weight:650;border-radius:24px;padding:9px 14px;text-align:left;min-height:40px}
-.kat-choices button:hover,.kat-book:hover{background:#e2f5f5}
-.kat-compose{padding:8px 16px;flex:none}
-.kat-input{display:flex;align-items:center;gap:5px;border:1px solid #a7bdc6;border-radius:27px;padding:5px 5px 5px 16px}
-.kat-input:focus-within{outline:2px solid #00838b}
-.kat-input input{border:0;outline:none;flex:1;min-width:0;font-size:16px;color:var(--ink)}
-.kat-input input::placeholder{color:#556a77}
-.kat-input button{background:var(--teal);color:white;width:39px;height:39px}
-.kat-input button:disabled{background:#e6eef1;color:#566777;cursor:default}
-.kat-micro{font-size:12px;color:var(--quiet)}
-.kat-compose .kat-micro{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 5px 0;min-height:31px}
-.kat-micro a,.kat-alert button{text-decoration:underline;text-underline-offset:2px}
-.kat-micro button{gap:4px;color:#005967;min-height:28px}
-.kat-book{color:#005765;background:#f2f9fa;padding:14px;border-top:1px solid #dcebef;min-height:49px;flex:none}
-.kat-voice blockquote,.kat-alert{background:#eff6f7;padding:12px 14px;margin:14px 0;border-radius:12px}
-.kat-alert{margin:0;background:#fff4da}
-.kat-voice .action{width:100%;font-size:16px;min-height:49px;margin-top:10px;gap:10px}
-.kat-voice .kat-micro{text-align:center;font-size:13px;margin:10px 8px 0}
-.kat-preview{margin:14px auto 0;color:var(--teal);min-height:40px;font-size:14px}
-.kat-preview span:last-child{font-variant-numeric:tabular-nums;color:#4f626d;font-weight:500}
+.kat-body{position:relative;flex:1;min-height:0}
+.kat-body iframe,.kat-center{position:absolute;inset:0;width:100%;height:100%;border:none}
+.kat-body iframe[aria-hidden=true]{visibility:hidden;pointer-events:none}
+.kat-center{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 22px 26px;gap:18px;overflow:auto;text-align:center;background:linear-gradient(#fff,#f0fafb);color:var(--teal)}
+.kat-center p{color:var(--ink);font-size:17px;font-weight:650;text-wrap:balance}
+.kat-center span{max-width:100%;max-height:45%;overflow:auto;color:#496170;overflow-wrap:anywhere}
+.kat-center button{background:var(--teal);color:white;font-weight:700;padding:12px 20px;border-radius:30px;display:flex;gap:8px;align-items:center;min-height:44px;flex:none}
+.kat-center button.kat-hangup{background:#b73539}
+.kat-orb{border-radius:50%;background:#07394a;color:#b9ffff;display:grid;place-items:center;width:78px;height:78px;flex:none;box-shadow:0 0 0 8px #c9efef;margin:12px}
+@media(prefers-reduced-motion:no-preference){
+  .kat-live{animation:kat-ring 1.55s infinite alternate ease-in-out}
+  @keyframes kat-ring{to{box-shadow:0 0 0 12px #d2f1f3,0 0 0 21px #e8f7f8}}
+}
 .kat-inner :focus-visible{outline-offset:2px}
 @media(max-width:1260px){
   /* Keep the calendar and quote form unobstructed, including on short phones. */
@@ -73,19 +57,16 @@ body:not(.kat-native) chat-widget,body.kat-native .kat-launch,body:has(dialog[op
   .kat-panel::backdrop{background:#04162791}
 }
 @media(max-width:365px){
-  .kat-tabs button{font-size:13px;padding:0 4px;gap:4px}
-  .kat-micro{font-size:11px}
-  .kat-log,.kat-voice{padding:13px}
   body:has(.kat-form) .bar .back{font-size:0;gap:0;width:40px;justify-content:center;margin-right:50px}
 }
 @media(max-height:590px){
   .kat-panel{--edge:5px}
-  .kat-head{padding:5px 13px}
-  .kat-head .kat-photo,.kat-head span,.kat-compose .kat-micro span{display:none}
-  .kat-tabs{margin-top:6px}
-  .kat-compose{padding:4px 12px}
-  .kat-compose .kat-micro{padding:0;min-height:0}
-  .kat-micro button{min-height:24px;margin-left:auto}
-  .kat-book{padding:7px;min-height:38px}
-  .kat-log,.kat-voice{padding:9px 12px}
+  .kat-head{padding:3px 13px}
+  .kat-head .kat-photo,.kat-head span{display:none}
+  .kat-tabs{margin:3px 10px}
+  .kat-center{gap:10px;padding:10px;justify-content:safe center}
+  .kat-orb{display:none}
 }
+.kat-hint{font-size:14px;background:#e6f7f6;color:#0b4650;padding:9px 18px}
+.kat-body iframe.kat-dialing[aria-hidden=true]{visibility:visible;opacity:0}
+.kat-draft{border:1px solid #afc4cc;border-radius:12px;background:#fff;font-size:16px;padding:11px;width:100%;color:var(--ink)}

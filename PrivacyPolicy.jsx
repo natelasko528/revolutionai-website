@@ -17,7 +17,7 @@ export default function PrivacyPolicy() {
               <p className="mb-2">We may collect the following categories of information:</p>
               <ul className="list-disc pl-6 space-y-1">
                 <li><strong>Contact information:</strong> Name, email address, phone number, business name, and mailing address when you submit forms, request a demo, or contact us.</li>
-                <li><strong>AI assistant</strong> — When you use Katie, we process your messages or audio to respond. Text chat uses Vercel and OpenAI. Voice calls use HighLevel and its voice providers. Use examples and leave out personal details, passwords and payment information. Reset clears the conversation on this page.</li>
+                <li><strong>AI assistant</strong> — When you use Katie, we process your messages or audio to respond. RevolutionAI uses HighLevel for AI text and voice chat. If you use device speech features, your browser or device provider may also process audio. Please use examples and leave out personal details, passwords and payment information.</li>
                 <li><strong>Communication data:</strong> Records of SMS messages, emails, and other communications you have with us or that are processed through our systems on behalf of our clients.</li>
                 <li><strong>Usage and technical data:</strong> IP address, browser type, device type, pages visited, and similar data when you use our website.</li>
                 <li><strong>Business and lead data:</strong> Information you or our clients provide about leads, appointments, and business workflows when using our automation services.</li>
