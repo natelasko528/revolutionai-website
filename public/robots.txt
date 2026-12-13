@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://revolutionai.pro/sitemap.xml

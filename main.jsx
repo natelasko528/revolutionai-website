@@ -1,21 +1,16 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { Analytics } from '@vercel/analytics/react'
-import './index.css'
-import RevolutionAILanding from './RevolutionAI-LandingPage.jsx'
-import PrivacyPolicy from './PrivacyPolicy.jsx'
-import TermsOfService from './TermsOfService.jsx'
+import React from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { Analytics } from '@vercel/analytics/react';
+import './index.css';
+import { Page, pages } from './Pages.jsx';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<RevolutionAILanding />} />
-        <Route path="/privacy" element={<PrivacyPolicy />} />
-        <Route path="/terms" element={<TermsOfService />} />
-      </Routes>
-      <Analytics />
-    </BrowserRouter>
-  </React.StrictMode>,
-)
+const root = document.getElementById('root');
+const path = location.pathname.replace(/\.html$|\/$/, '') || '/';
+const app = <><Page path={path}/><Analytics /></>;
+if (root.hasChildNodes() && (root.dataset.path === path || !pages[path])) hydrateRoot(root, app);
+else createRoot(root).render(app);
+if (path === '/quote') {
+  const embed = document.createElement('script');
+  embed.src = 'https://link.msgsndr.com/js/form_embed.js';
+  document.head.appendChild(embed);
+}
