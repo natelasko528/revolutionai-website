@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import Katie from './Katie.jsx';
 import RevolutionAILanding, { Quote, Book } from './RevolutionAI-LandingPage.jsx';
 import PrivacyPolicy from './PrivacyPolicy.jsx';
 import TermsOfService from './TermsOfService.jsx';
@@ -13,5 +14,9 @@ export const pages = {
 
 export function Page({ path }) {
   const [Component] = pages[path] || pages['/'];
-  return <Component/>;
+  const assistant = useRef(null);
+  return <>
+    <Component talk={() => assistant.current?.openVoice()}/>
+    <Katie ref={assistant} path={path}/>
+  </>;
 }

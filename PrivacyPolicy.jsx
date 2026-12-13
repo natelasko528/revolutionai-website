@@ -6,7 +6,7 @@ export default function PrivacyPolicy() {
     <Header back/>
     <main id="main" className="shell">
       <h1 className="text-3xl sm:text-4xl font-bold">Privacy Policy</h1>
-              <p className="text-sm mt-1">Last updated: February 2025</p>
+              <p className="text-sm mt-1">Last updated December 13, 2026</p>
             <div className="space-y-8 mt-10 leading-relaxed">
             <p>
               RevolutionAI ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website, services, or communicate with us via SMS, email, or other channels. It is designed to meet applicable U.S. and international standards, including those related to application-to-person (A2P) messaging and general web privacy practices.
@@ -17,6 +17,7 @@ export default function PrivacyPolicy() {
               <p className="mb-2">We may collect the following categories of information:</p>
               <ul className="list-disc pl-6 space-y-1">
                 <li><strong>Contact information:</strong> Name, email address, phone number, business name, and mailing address when you submit forms, request a demo, or contact us.</li>
+                <li><strong>AI assistant</strong> — When you use Katie, we process your messages or audio to respond. Text chat uses Vercel and OpenAI. Voice calls use HighLevel and its voice providers. Use examples and leave out personal details, passwords and payment information. Reset clears the conversation on this page.</li>
                 <li><strong>Communication data:</strong> Records of SMS messages, emails, and other communications you have with us or that are processed through our systems on behalf of our clients.</li>
                 <li><strong>Usage and technical data:</strong> IP address, browser type, device type, pages visited, and similar data when you use our website.</li>
                 <li><strong>Business and lead data:</strong> Information you or our clients provide about leads, appointments, and business workflows when using our automation services.</li>

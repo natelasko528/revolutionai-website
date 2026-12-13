@@ -191,59 +191,6 @@ function Movie({modal}) {
   </dialog>;
 }
 
-function Katie({modal}) {
-  const [state,setState]=useState("idle");
-  const timer=useRef();
-  useEffect(()=>()=>clearInterval(timer.current),[]);
-  function launch() {
-    clearInterval(timer.current);
-    setState("loading");
-    let script=document.getElementById("revolution-voice");
-    if(!script) {
-      script=document.createElement("script");
-      script.id="revolution-voice";
-      script.src="https://widgets.leadconnectorhq.com/loader.js";
-      script.dataset.resourcesUrl="https://widgets.leadconnectorhq.com/chat-widget/loader.js";
-      script.dataset.widgetId="6976c17e639c142ec5a07dbc";
-      script.onerror=()=>{script.remove(); clearInterval(timer.current); setState("error")};
-      document.body.appendChild(script);
-    }
-    let tries=0;
-    timer.current=setInterval(()=>{
-      const w=window.leadConnector?.chatWidget;
-      if(document.querySelector("chat-widget") && w?.openWidget) {
-        try {
-          w.openWidget();
-          setState("ready");
-          clearInterval(timer.current);
-          modal.current.close();
-          return;
-        } catch { /* Wait for the native widget to finish initializing. */ }
-      }
-      if(++tries>240) {clearInterval(timer.current);setState("error")}
-    },250);
-  }
-  return <>
-    <button className="voice-launcher" onClick={()=>{document.querySelector(".sample audio")?.pause();modal.current.showModal()}} aria-haspopup="dialog"><Mic size={19}/> Talk to Katie</button>
-    <dialog ref={modal} aria-labelledby="voice-title" onClose={()=>{clearInterval(timer.current);setState(s=>s==="loading"?"idle":s)}} onClick={e=>{if(e.target===modal.current) modal.current.close()}}>
-      <div className="dialog-body assistant">
-        <div className="spread"><p className="kicker">RevolutionAI voice agent</p><button aria-label="Close voice options" className="close-btn" onClick={()=>modal.current.close()}><X/></button></div>
-        <h2 id="voice-title">Talk to Katie</h2>
-        <p>Ask our AI assistant about your business. Try asking one of these questions.</p>
-        <div className="prompts">
-          <p>“How would you ask for a Google review after a job?”</p>
-          <p>“Can you answer calls while I’m on a roof?”</p>
-          <p>“Can you book a demo for me this week?”</p>
-        </div>
-        <button className="action gold" disabled={state==="loading"} onClick={launch}><Mic size={19}/>{state==="loading"?"Opening voice chat…":"Start voice chat"}</button>
-        <p className="fine" role="status">{state==="error"?"Voice chat didn’t open. Try again or call below.":"Choose Talk to Katie in the voice window and allow microphone access when prompted."}</p>
-        <a className="action ink" href={phone}><PhoneCall size={18}/> Call (414) 261-4582</a>
-        <a className="text-link" href="/book">Book a free demo <ArrowRight size={16}/></a>
-      </div>
-    </dialog>
-  </>;
-}
-
 function VoiceSample({talk}) {
   return <section className="audio-strip"><div className="shell">
     <div><p className="kicker">AI receptionist</p><h2>Hear how a call sounds.</h2>
@@ -550,10 +497,9 @@ export function Book() {
 }
 
 
-export default function RevolutionAILanding() {
+export default function RevolutionAILanding({talk}) {
   const [trade,setTrade]=useState(0);
-  const movie=useRef(), voice=useRef();
-  const talk=()=>{document.querySelector(".sample audio")?.pause();voice.current.showModal()};
+  const movie=useRef();
   const watch=()=>{
     document.querySelector(".sample audio")?.pause();
     movie.current.showModal();
@@ -601,7 +547,6 @@ export default function RevolutionAILanding() {
       </section>
     </main>
     <Movie modal={movie}/>
-    <Katie modal={voice}/>
     <Footer/>
   </div>;
 }

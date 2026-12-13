@@ -19,7 +19,7 @@
       "destination": "/terms.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/:path((?!api/).*)",
       "destination": "/index.html"
     }
   ]

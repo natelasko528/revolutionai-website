@@ -353,14 +353,7 @@ details p{padding-right:28px;margin-top:-4px;margin-bottom:22px}
 .audio-strip .text-link{margin-top:12px}
 .audio-strip .sample{position:relative;inset:auto;margin:0;width:min(400px,42%);backdrop-filter:none}
 .selector{display:grid;grid-template-columns:repeat(3,1fr)}
-.voice-launcher{display:flex;align-items:center;gap:8px;z-index:35;position:fixed;right:22px;bottom:calc(18px + env(safe-area-inset-bottom));background:#006473;border:1px solid #68d2d5;color:white;font-weight:700;border-radius:32px;font-size:15px;box-shadow:0 6px 24px #011d3440;padding:14px 20px}
-.voice-launcher:hover{background:#07505c;transform:translateY(-3px)}
-body:has(chat-widget) .voice-launcher,body:has(.shown) .voice-launcher{display:none}
 body:has(dialog[open]){overflow:hidden}
-.assistant .fine{color:var(--quiet);margin-top:10px;font-size:14px}
-.assistant .text-link{margin:15px auto 0}
-.prompts{margin:17px 0;display:grid;gap:7px}
-.prompts p{padding:9px 13px;border-radius:10px;background:var(--pale);font-size:15px}
 .movie{width:min(848px,94%);background:var(--night);color:white}
 .movie video{width:100%;aspect-ratio:16/9;max-height:56dvh;background:black}
 .movie-head,.movie-foot{padding:12px 20px;gap:12px}
@@ -418,11 +411,10 @@ body:has(dialog[open]){overflow:hidden}
  .movie-foot{gap:0;padding-block:0 16px}.movie-foot .action{min-height:46px;font-size:15px;width:100%}
  .movie-head{font-size:15px}
  .selector button{flex-direction:column;padding:8px 0;font-size:12px}
- .voice-launcher{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:11px 14px;font-size:13px}
  .planner{padding:22px 5.5%;border-radius:0;border-inline:none}
  .topics button{padding:11px 9px;gap:6px;font-size:14px}
  .planner .action{font-size:16px;padding-inline:10px}
- .dialog-body{padding:20px}.assistant .kicker{letter-spacing:1px}
+ .dialog-body{padding:20px}
  .footer{padding-bottom:80px}
 }
 @media(max-width:385px){.watch b{display:none}.watch small:after{content:" · 0:30"}.topics button{flex-direction:column;text-align:center}.pitch .actions .action{font-size:12px}.demo-page .quote-intro h1{font-size:30px}}
@@ -430,7 +422,6 @@ body:has(dialog[open]){overflow:hidden}
 .bar-voice{display:none}
 .form-loading{padding:9px 5.5%;color:var(--sea);font-size:15px}
 @media(max-width:940px){
-  .voice-launcher{display:none}
   .bar-voice{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid #68acb7;color:var(--sea);margin-left:auto}
   .bar .compact{margin-left:0}
   .quote-intro .phone-direct{display:flex;padding:0;font-size:15px}
