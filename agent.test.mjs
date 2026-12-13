@@ -73,3 +73,18 @@ test('simulated provider success, input masking, failure and rate control',async
   for(let i=0;i<8;i++)await request(messages);
   assert.equal((await request(messages)).code,429);
 });
+test('provider rejection uses guided mode without repeatedly sending messages or logging private data',async t=>{
+  const prev=process.env.AI_GATEWAY_API_KEY;
+  process.env.AI_GATEWAY_API_KEY='test-fixture';
+  t.after(()=>{if(prev===undefined)delete process.env.AI_GATEWAY_API_KEY;else process.env.AI_GATEWAY_API_KEY=prev});
+  const log=t.mock.method(console,'warn',()=>{});
+  const api=t.mock.method(globalThis,'fetch',async()=>Response.json({error:{code:'access_denied',message:'Enable access for private@example.test'}},{status:403}));
+  const headers={'x-vercel-forwarded-for':'192.0.2.1'};
+  for(const message of ['Roofing','Get more reviews']){
+    const r=await request([ask(message)],headers);
+    assert.equal(r.code,200);
+    assert.equal(r.data.unavailable,true);
+  }
+  assert.equal(api.mock.callCount(),1);
+  assert.deepEqual(log.mock.calls[0].arguments,['Katie gateway status',403,'access_denied enable access']);
+});

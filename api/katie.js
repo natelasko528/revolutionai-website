@@ -11,6 +11,18 @@ Use the visible Book a free demo button for real appointments, a free 30-minute 
 
 // Per warm instance. Do not retain conversations or raw IPs between requests.
 const buckets = new Map();
+let retryAfter = 0;
+// Record only a category and a machine-readable error code. Do not log the
+// provider's raw message, prompts, visitor content, or authorization headers.
+function failureCategory(error) {
+  const code = [error?.code, error?.type].filter(v => typeof v==='string' && /^[a-z_]{3,46}$/i.test(v)).join(' ');
+  const summary = String(error?.message || error || '').toLowerCase();
+  const clues = ['activate','enable','disabled','not available','onboarding','billing','balance',
+    'payment','credit','usage limit','terms','verify','subscription','budget','policy','rule',
+    'forbidden','permission','restricted','prohibited','allowlist','oidc','api key','sign up',
+    'api token','authentication','organization','team','access','project','provider','model'];
+  return [code, ...clues.filter(key => summary.includes(key))].join(' ').trim() || 'unspecified';
+}
 function limited(ip) {
   const minute = Math.floor(Date.now()/60000);
   const id = createHash('sha256').update(minute + ':' + ip).digest('hex');
@@ -44,6 +56,7 @@ export default async function handler(req,res) {
     turns.push({role,content});
   }
   if (limited(h['x-vercel-forwarded-for'] || h['x-forwarded-for'] || 'unknown')) return fail(429);
+  if (Date.now() < retryAfter) return fail(200);
   try {
     const token = process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken();
     const result = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{
@@ -53,7 +66,12 @@ export default async function handler(req,res) {
         messages:[{role:'system',content:instruction},...turns]})
     });
     if (!result.ok) {
-      console.warn('Katie gateway status',result.status);
+      const details=await result.json().catch(()=>null);
+      console.warn('Katie gateway status',result.status,failureCategory(details?.error || details));
+      if ([401,402,403,429].includes(result.status)) {
+        retryAfter = Date.now()+60000;
+        return fail(200);
+      }
       return fail(503);
     }
     const choice = (await result.json()).choices?.[0];
