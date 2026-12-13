@@ -290,6 +290,8 @@ export function Footer() {
 }
 
 export function Quote() {
+  // LeadConnector can reparent its iframe while it loads. Keep a direct reference to our own label.
+  const loadingLabel = useRef(null);
   return <div className="revolution">
     <Header back/>
     <main id="main" className="quote-page">
@@ -312,8 +314,8 @@ export function Quote() {
             <a href={formURL} rel="noopener noreferrer" target="_blank">Open form in a new tab <ArrowUpRight size={14}/></a>
           </div>
           <div className="form-slot">
-          <div className="form-wait" aria-hidden="true">Loading your form…</div>
-          <iframe onLoad={e => { e.currentTarget.previousElementSibling.hidden = true; }} title="Request your free quote" src={formURL} id={'inline-'+FORM_ID}
+          <div className="form-wait" aria-hidden="true" ref={loadingLabel}>Loading your form…</div>
+          <iframe onLoad={() => loadingLabel.current?.setAttribute("hidden", "")} title="Request your free quote" src={formURL} id={'inline-'+FORM_ID}
             data-layout="{'id':'INLINE'}" data-trigger-type="alwaysShow" data-trigger-value=""
             data-activation-type="alwaysActivated" data-activation-value=""
             data-deactivation-type="neverDeactivate" data-deactivation-value=""
