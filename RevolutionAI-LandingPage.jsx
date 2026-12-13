@@ -10,7 +10,7 @@ const formURL = "https://api.leadconnectorhq.com/widget/form/" + FORM_ID;
 const email = "support@revolutionai.pro";
 const nav = [["Google reviews", "reviews"], ["Call examples", "how"], ["Calculator", "calculator"], ["FAQ", "faq"]];
 const trades = [[Wind, "HVAC"], [Droplets, "Plumbing"], [Home, "Roofing"], [Zap, "Electrical"], [Hammer, "Remodeling"], [Trees, "Landscaping"]];
-const CUES = [{"who": "Caller", "text": "Hi, um, my AC just quit and it's like ninety degrees in here.", "start": 0.3, "end": 5.38}, {"who": "Agent", "text": "Oh no, sorry about that. I can get a tech out to you today. What's the address?", "start": 5.7, "end": 10.58}, {"who": "Caller", "text": "It's 1420 Oak Street.", "start": 10.9, "end": 12.76}, {"who": "Agent", "text": "Got it, thanks. I have two to four this afternoon. Want me to book it?", "start": 13.08, "end": 16.42}, {"who": "Caller", "text": "Yes, please. That'd be great.", "start": 16.74, "end": 18.25}, {"who": "Agent", "text": "You're all set. You'll get a confirmation text in just a second.", "start": 18.57, "end": 21.49}];
+const CUES = [{"who": "Caller", "text": "Hi, our AC just quit. Can somebody come out today?", "start": 0.22, "end": 3.26}, {"who": "Agent", "text": "Oh, I’m sorry. Let’s see what’s open. What’s the address?", "start": 3.58, "end": 7.14}, {"who": "Caller", "text": "Fourteen twenty Oak Street.", "start": 7.46, "end": 8.88}, {"who": "Agent", "text": "Thanks! I have two to four this afternoon. Would that work for you?", "start": 9.2, "end": 12.77}, {"who": "Caller", "text": "Yes, that would be great.", "start": 13.09, "end": 14.43}, {"who": "Agent", "text": "Perfect, you’re booked! I’ll text you a confirmation right away.", "start": 14.75, "end": 18.29}];
 function Brand() {
   return <a className="brand" href="/" aria-label="RevolutionAI home">
     <img src="/img/emblem.webp" width="47" height="47" alt="" />
@@ -23,7 +23,7 @@ function DemoLink({small=false,focus,trade,children}) {
   if(focus) search.set("focus",focus);
   if(trades[trade]) search.set("trade",trades[trade][1]);
   return <a className={'action gold' + (small ? ' compact' : '')} href={"/book"+(search.size?"?"+search:"")}>
-    {children || (small ? "Free demo" : "Request a free demo")} <ArrowUpRight size={20} strokeWidth={2.3} />
+    {children || (small ? "Free demo" : "Book a free demo")} <ArrowUpRight size={20} strokeWidth={2.3} />
   </a>;
 }
 
@@ -61,8 +61,8 @@ export function Header({back = false,talk}) {
   </>;
 }
 
-// Peak envelope of the 22-second sample, measured once to avoid decoding audio on initial load.
-const peaks = [5,20,3,23,27,3,26,26,27,22,4,9,19,23,21,7,22,19,20,26,17,3,30,29,23,20,4,3,22,27,3,19,3,27,24,20,6,18,18,14,13,29,30,21,18,21,32,24,19,22,4,20,18,20,26,3,27,27,28,22,20,13,3];
+// Peak envelope of the sample call, measured once to avoid decoding audio on initial load.
+const peaks = [7, 31, 24, 26, 23, 22, 14, 25, 22, 19, 23, 18, 28, 21, 27, 8, 26, 21, 17, 29, 11, 23, 26, 27, 7, 3, 32, 18, 27, 13, 15, 3, 27, 11, 14, 22, 17, 29, 21, 20, 31, 29, 32, 17, 5, 25, 18, 26, 20, 25, 3, 26, 15, 6, 32, 5, 24, 17, 20, 23, 30, 27, 23, 7, 3];
 const clock = seconds => '0:' + String(Math.floor(seconds)).padStart(2, '0');
 function SampleCall() {
   const audio = useRef();
@@ -83,9 +83,9 @@ function SampleCall() {
       {playing ? <Pause fill="currentColor" size={20}/> : <Play fill="currentColor" size={20}/>}
     </button>
     <div className="sample-copy">
-      <div className="spread"><strong>Hear a sample call</strong><small>{time > 0 ? clock(time) : "0:22"}</small></div>
+      <div className="spread"><strong>Hear a sample call</strong><small>{time > 0 ? clock(time) : "0:19"}</small></div>
       <div className="wave" aria-hidden="true">
-        {peaks.map((height,i) => <i key={i} className={i/peaks.length < time/21.9167 ? "played" : ""} style={{height}} />)}
+        {peaks.map((height,i) => <i key={i} className={i/peaks.length < time/18.649 ? "played" : ""} style={{height}} />)}
       </div>
       <div className="spread small"><span>{error ? "Audio unavailable" : "AI voice demo"}</span>
         <button onClick={() => transcript.current.showModal()}>Read transcript</button>
@@ -169,7 +169,7 @@ function ReviewDemo({watch,trade,choose}) {
           </>}
         </div>
         <p className="legend">Sample only · Nothing is sent or posted</p>
-        <DemoLink focus="reviews" trade={trade}>Request a reviews demo</DemoLink>
+        <DemoLink focus="reviews" trade={trade}>Book a reviews demo</DemoLink>
       </div>
     </section>
   </>;
@@ -186,7 +186,7 @@ function Movie({modal}) {
     <div className="movie-foot">
       {failed && <a href="/google-reviews.mp4" className="text-link">Open video file <ArrowUpRight size={16}/></a>}
       <details><summary>Read transcript <Plus size={18}/></summary><p>How many jobs did you finish last month? How many turned into Google reviews? With RevolutionAI, your crew marks a job complete. Your customer gets a personal thank-you text with a direct link to leave an honest Google review. They tap the link, write about the job, and choose whether to post. You spend less time chasing reviews. And the next homeowner can see what it’s like to hire you. Want to see it for your business? Get a free demo at RevolutionAI.pro.</p></details>
-      <DemoLink focus="reviews">Request a reviews demo</DemoLink>
+      <DemoLink focus="reviews">Book a reviews demo</DemoLink>
     </div>
   </dialog>;
 }
@@ -233,12 +233,12 @@ function Katie({modal}) {
         <div className="prompts">
           <p>“How would you ask for a Google review after a job?”</p>
           <p>“Can you answer calls while I’m on a roof?”</p>
-          <p>“How do I set up a free demo?”</p>
+          <p>“Can you book a demo for me this week?”</p>
         </div>
         <button className="action gold" disabled={state==="loading"} onClick={launch}><Mic size={19}/>{state==="loading"?"Opening voice chat…":"Start voice chat"}</button>
-        <p className="fine" role="status">{state==="error"?"Voice chat didn’t open. Try again or call below.":"The next window asks for contact details. Review the checked messaging option before continuing. Allow microphone access when prompted."}</p>
+        <p className="fine" role="status">{state==="error"?"Voice chat didn’t open. Try again or call below.":"Choose Talk to Katie in the voice window and allow microphone access when prompted."}</p>
         <a className="action ink" href={phone}><PhoneCall size={18}/> Call (414) 261-4582</a>
-        <a className="text-link" href="/book">Request a free demo <ArrowRight size={16}/></a>
+        <a className="text-link" href="/book">Book a free demo <ArrowRight size={16}/></a>
       </div>
     </dialog>
   </>;
@@ -436,7 +436,47 @@ function weekdays() {
   return days;
 }
 
+const bookingURL="https://api.leadconnectorhq.com/widget/booking/efidPOmUpF891R2GMQ7p";
+
+function LiveCalendar({focus,trade,onRequest}) {
+  const [ready,setReady]=useState(false);
+  const summary={
+    reviews:"See the text your customers would receive after a job and how it links to your Google review page.",
+    calls:"Walk through a missed call, the questions your AI receptionist asks and how a visit gets booked.",
+    estimates:"See how to follow up on open estimates without chasing customers who already replied.",
+    all:"Walk through a customer’s first call, a booked appointment and the Google review request after the job."
+  };
+  return <div className="shell scheduler">
+    <div className="schedule-top">
+      <div>
+        <p className="kicker">30 minutes · Google Meet · Free</p>
+        <h1>Book a demo with Nate.</h1>
+        <p className="intro">{summary[focus]}</p>
+      </div>
+      <div className="calendar-options">
+        <a className="text-link" target="_blank" rel="noopener noreferrer" href={bookingURL}>Open calendar in a new tab <ArrowUpRight size={17}/></a>
+        <button className="text-link" onClick={onRequest}>Need another time? Request a call <ArrowRight size={17}/></button>
+      </div>
+    </div>
+    <section className="live-calendar" aria-label="Live availability">
+      <div className="calendar-title">
+        <span><CalendarCheck size={19}/> {demoTopics[focus]}{trade && " · "+trade}</span>
+        <span>Choose a time, then confirm your details.</span>
+      </div>
+      <div className="slot-holder">
+        {!ready && <span className="loading-calendar" role="status">Loading Nate’s availability…</span>}
+        <iframe src={bookingURL} title="Book a free demo with Nate" onLoad={()=>setReady(true)}/>
+      </div>
+    </section>
+    <div className="calendar-support">
+      <p>Your invite will say “30 Minute Automation Assessment.”</p>
+      <a href={phone} className="text-link"><PhoneCall size={16}/> (414) 261-4582</a>
+    </div>
+  </div>;
+}
+
 export function Book() {
+  const [request,setRequest]=useState(false);
   const [focus,setFocus]=useState("all");
   const [trade,setTrade]=useState("");
   const [days,setDays]=useState([]);
@@ -450,6 +490,7 @@ export function Book() {
     if(Object.hasOwn(demoTopics,q.get("focus")))setFocus(q.get("focus"));
     if(trades.some(([,label])=>label===q.get("trade")))setTrade(q.get("trade"));
     setDays(weekdays());
+    setRequest(q.get("mode")==="request");
   },[]);
   const note="Free 30-minute demo request — "+demoTopics[focus]+(trade?" ("+trade+")":"")+". Preferred day — "+day+". Time — "+time+" (Central). Please contact me to confirm.";
   const url=formURL+"?"+new URLSearchParams({multi_line_22kx:note});
@@ -461,10 +502,12 @@ export function Book() {
   return <div className="revolution">
     <Header back/>
     <main id="main" className="quote-page demo-page">
+      {!request ? <LiveCalendar focus={focus} trade={trade} onRequest={()=>{setRequest(true);window.scrollTo(0,0)}}/> : <>
       <div className="shell two">
         <div className="quote-intro">
           <p className="kicker">Free 30-minute demo</p>
-          <h1>See it work for your business.</h1>
+          <h1>Request another time.</h1>
+          <button className="text-link phone-direct" onClick={()=>{setRequest(false);setDetails(false);window.scrollTo(0,0)}}><ArrowLeft size={18}/> Back to calendar</button>
           <p className="intro">Choose what you want to see and when you’d like to talk. We’ll contact you to confirm a time.</p>
           <ul>
             <li><CheckCircle2/> Preview a review request in your company’s voice.</li>
@@ -500,6 +543,7 @@ export function Book() {
           </>}
         </section>
       </div>
+      </>}
     </main>
     <Footer/>
   </div>;
