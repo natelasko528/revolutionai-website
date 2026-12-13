@@ -1,51 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, ArrowLeft, ArrowDown, ArrowUpRight, Check, X, Menu, Play, Pause, Plus,
-  PhoneMissed, PhoneCall, CalendarCheck, MessageSquare, Star, BarChart3, MessagesSquare,
+  ArrowRight, ArrowLeft, Mic, ArrowUpRight, Check, X, Menu, Play, Pause, Plus,
+  PhoneMissed, PhoneCall, CalendarCheck,  Star, BarChart3, MessagesSquare,
   Wind, Droplets, Zap, Home, Hammer, Trees, CheckCircle2, Clock3, RotateCcw, Mail, Headphones,
 } from "lucide-react";
 
 const FORM_ID = "2aMmnobuUyI2iG1fB1v9";
 const formURL = "https://api.leadconnectorhq.com/widget/form/" + FORM_ID;
 const email = "support@revolutionai.pro";
-const nav = [["How it works", "how"], ["Services", "solutions"], ["Calculator", "calculator"], ["FAQ", "faq"]];
+const nav = [["Google reviews", "reviews"], ["Call examples", "how"], ["Calculator", "calculator"], ["FAQ", "faq"]];
 const trades = [[Wind, "HVAC"], [Droplets, "Plumbing"], [Home, "Roofing"], [Zap, "Electrical"], [Hammer, "Remodeling"], [Trees, "Landscaping"]];
 const CUES = [{"who": "Caller", "text": "Hi, um, my AC just quit and it's like ninety degrees in here.", "start": 0.3, "end": 5.38}, {"who": "Agent", "text": "Oh no, sorry about that. I can get a tech out to you today. What's the address?", "start": 5.7, "end": 10.58}, {"who": "Caller", "text": "It's 1420 Oak Street.", "start": 10.9, "end": 12.76}, {"who": "Agent", "text": "Got it, thanks. I have two to four this afternoon. Want me to book it?", "start": 13.08, "end": 16.42}, {"who": "Caller", "text": "Yes, please. That'd be great.", "start": 16.74, "end": 18.25}, {"who": "Agent", "text": "You're all set. You'll get a confirmation text in just a second.", "start": 18.57, "end": 21.49}];
-function useChat() {
-  const [state, setState] = useState("idle");
-  useEffect(() => {
-    if (state !== "loading") return;
-    const id = setTimeout(() => setState("error"), 18000);
-    return () => clearTimeout(id);
-  }, [state]);
-  const open = () => {
-    if (state === "error") { window.location.href = "mailto:support@revolutionai.pro"; return; }
-    const api = window.leadConnector && window.leadConnector.chatWidget;
-    if (state === "ready") { try { api.openWidget(); } catch { setState("error"); } return; }
-    if (state !== "idle") return;
-    setState("loading");
-    const sc = document.createElement("script");
-    sc.src = "https://widgets.leadconnectorhq.com/loader.js";
-    sc.setAttribute("data-resources-url", "https://widgets.leadconnectorhq.com/chat-widget/loader.js");
-    sc.setAttribute("data-widget-id", "6976c17e639c142ec5a07dbc");
-    sc.onerror = () => setState("error");
-    sc.onload = () => {
-      let n = 0;
-      const timer = setInterval(() => {
-        n += 1;
-        const w = window.leadConnector && window.leadConnector.chatWidget;
-        if (document.querySelector("chat-widget")) {
-          try { if (w && w.openWidget) w.openWidget(); } catch (e) { /* widget opens on its own bubble */ }
-          if (w && w.openWidget) { clearInterval(timer); setState("ready"); }
-          else if (n > 60) { clearInterval(timer); setState("error"); }
-        } else if (n > 60) { clearInterval(timer); setState("error"); }
-      }, 250);
-    };
-    document.body.appendChild(sc);
-  };
-  return { state, open };
-}
-
 function Brand() {
   return <a className="brand" href="/" aria-label="RevolutionAI home">
     <img src="/img/emblem.webp" width="47" height="47" alt="" />
@@ -53,13 +18,16 @@ function Brand() {
   </a>;
 }
 
-function QuoteLink({ small = false }) {
-  return <a className={'action gold' + (small ? ' compact' : '')} href="/quote">
-    Get my free quote <ArrowUpRight size={20} strokeWidth={2.3} />
+function DemoLink({small=false,focus,trade,children}) {
+  const search=new URLSearchParams();
+  if(focus) search.set("focus",focus);
+  if(trades[trade]) search.set("trade",trades[trade][1]);
+  return <a className={'action gold' + (small ? ' compact' : '')} href={"/book"+(search.size?"?"+search:"")}>
+    {children || (small ? "Free demo" : "Request a free demo")} <ArrowUpRight size={20} strokeWidth={2.3} />
   </a>;
 }
 
-export function Header({back = false}) {
+export function Header({back = false,talk}) {
   const [open, setOpen] = useState(false);
   const toggle = useRef();
   useEffect(() => {
@@ -83,7 +51,8 @@ export function Header({back = false}) {
         <nav id="menu" aria-label="Main" className={open ? 'shown' : ''}>
           {nav.map(([name, id]) => <a key={id} href={'#'+id} onClick={() => setOpen(false)}>{name}</a>)}
         </nav>
-        <QuoteLink small />
+        <button className="bar-voice" aria-label="Talk to Katie, our AI voice agent" onClick={talk}><Mic size={18}/></button>
+        <DemoLink small />
         <button ref={toggle} className="menu-control" type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </button>
@@ -134,45 +103,169 @@ function SampleCall() {
   </div>;
 }
 
-function Hero() {
-  return <>
-    <section className="hero" aria-labelledby="hero-heading">
-      <picture className="hero-art" aria-hidden="true">
-        <source media="(max-width: 740px)" srcSet="/img/technician-mobile.webp"/>
-        <img src="/img/technician.webp" fetchpriority="high" alt="" width="1942" height="809" />
-      </picture>
-      <div className="shell hero-main">
-        <div className="pitch">
-          <p className="kicker">AI for home service businesses</p>
-          <h1 id="hero-heading">Turn missed calls<br/>into <span>booked jobs.</span></h1>
-          <p className="intro">While you’re on the job, RevolutionAI answers calls, follows up by text, and books appointments on your calendar.</p>
-          <div className="actions">
-            <QuoteLink />
-            <a href="#how" className="action secondary">See how it works <ArrowDown size={18}/></a>
-          </div>
-          <div className="assurances"><span><Check size={17}/> No long-term contract</span><span><Check size={17}/> We set it up for you</span></div>
+const examples = [
+  ["Lakeview Heating","AC repair"],["Clearwater Plumbing","drain cleaning"],["North Shore Roofing","roof repair"],
+  ["Bright Electric","panel upgrade"],["Oak & Stone","bathroom remodel"],["Lakeside Lawn","spring cleanup"]
+];
+const phone = "tel:+14142614582";
+const demoTopics = {reviews:"Google reviews", calls:"Calls & booking", estimates:"Estimate follow-up", all:"Full walkthrough"};
+
+function Hero({watch,talk}) {
+  return <section className="hero" aria-labelledby="hero-heading">
+    <div className="shell hero-main">
+      <div className="pitch">
+        <p className="kicker">AI for home service businesses</p>
+        <h1 id="hero-heading">Book more jobs.<br/>Earn more<br/><span>Google reviews.</span></h1>
+        <p className="intro">RevolutionAI answers calls, schedules appointments and asks for an honest Google review when the job is done.</p>
+        <div className="actions">
+          <DemoLink />
+          <button className="action secondary" onClick={talk}><Mic size={18}/> Talk to Katie</button>
         </div>
-        <SampleCall />
+        <div className="assurances"><span><Check size={17}/> 30 minutes</span><span><Check size={17}/> No obligation</span></div>
+      </div>
+      <button className="cover" onClick={watch} aria-label="Play the 30-second Google reviews video">
+        <img src="/img/owner.webp" alt="" width="1672" height="941" fetchpriority="high"/>
+        <span className="watch"><span className="play"><Play fill="currentColor" size={22}/></span><span><small>Watch the walkthrough</small><strong>From job to Google review</strong></span><b>0:30</b></span>
+      </button>
+    </div>
+  </section>;
+}
+
+function ReviewDemo({watch,trade,choose}) {
+  const [company,setCompany] = useState("");
+  const [step,setStep] = useState(0);
+  useEffect(()=>setStep(0),[trade]);
+  const [business,job]=examples[trade];
+  const name=company.trim()||business;
+  return <>
+    <div id="reviews" className="trade-band"><div className="shell trades" role="group" aria-label="Choose your trade for both examples">
+      {trades.map(([Icon,label],i) => <button key={label} aria-pressed={trade===i} onClick={()=>{choose(i);setStep(0);document.getElementById("review-preview").scrollIntoView({block:"center"})}}><Icon strokeWidth={1.8} />{label}</button>)}
+    </div></div>
+    <section className="shell section two review-section">
+      <div>
+        <p className="kicker">Google review automation</p>
+        <h2>How many jobs did you finish last month?</h2>
+        <p className="hook">How many turned into Google reviews?</p>
+        <p className="intro">Your crew marks a job complete. We send each eligible customer a personal thank-you and a direct link to your Google review page. They decide what to write and whether to post.</p>
+        <p className="intro">Your team spends less time chasing reviews. The next homeowner sees what it’s like to hire you.</p>
+        <button className="text-link" onClick={watch}><Play fill="currentColor" size={16}/> See how it works in 30 seconds</button>
+      </div>
+      <div className="review-preview" id="review-preview">
+        <div className="spread"><h3>Try it with your business</h3><Star size={22}/></div>
+        <div className="demo-fields">
+          <label>Business name<input autoComplete="off" placeholder={business} value={company} maxLength={44} onChange={e=>{setCompany(e.target.value);setStep(0)}}/></label>
+          <label>Trade<select value={trade} onChange={e=>{choose(+e.target.value);setStep(0)}}>{trades.map(([,t],i)=><option key={t} value={i}>{t}</option>)}</select></label>
+        </div>
+        <div className="review-card" aria-live="polite">
+          {step===0 ? <>
+            <div className="job-title"><CheckCircle2 size={21}/> {job[0].toUpperCase()+job.slice(1)} · Complete</div>
+            <p>Hi Sam, thanks for choosing {name} for your {job}! Would you share an honest review of your experience on Google?</p>
+            <button className="review-next" onClick={()=>setStep(1)}>Preview the review link <ArrowRight size={17}/></button>
+          </> : <>
+            <div className="job-title"><Star size={20}/> {name}</div>
+            <div className="star-row" aria-hidden="true">{[1,2,3,4,5].map(i=><Star key={i} size={24}/>)}</div>
+            <p>On Google, Sam picks a rating, writes about the {job} and decides whether to post.</p>
+            <button className="review-next" onClick={()=>setStep(0)}><ArrowLeft size={17}/> Back to the text</button>
+          </>}
+        </div>
+        <p className="legend">Sample only · Nothing is sent or posted</p>
+        <DemoLink focus="reviews" trade={trade}>Request a reviews demo</DemoLink>
       </div>
     </section>
-    <div className="trade-band"><div className="shell trades" role="group" aria-label="Industries we serve">
-      {trades.map(([Icon,label]) => <span key={label}><Icon strokeWidth={1.8} />{label}</span>)}
-    </div></div>
   </>;
+}
+
+function Movie({modal}) {
+  const player=useRef();
+  const [failed,setFailed]=useState(false);
+  return <dialog ref={modal} className="movie" aria-label="Google reviews video" onClose={()=>player.current.pause()} onClick={e=>{if(e.target===modal.current) modal.current.close()}}>
+    <div className="spread movie-head"><b>From job to Google review</b><button className="close-btn" aria-label="Close video" onClick={()=>modal.current.close()}><X/></button></div>
+    <video ref={player} src="/google-reviews.mp4" controls playsInline preload="none" poster="/img/owner.webp" onError={()=>setFailed(true)}>
+      <track kind="captions" src="/google-reviews.vtt" label="English" srcLang="en" default/>
+    </video>
+    <div className="movie-foot">
+      {failed && <a href="/google-reviews.mp4" className="text-link">Open video file <ArrowUpRight size={16}/></a>}
+      <details><summary>Read transcript <Plus size={18}/></summary><p>How many jobs did you finish last month? How many turned into Google reviews? With RevolutionAI, your crew marks a job complete. Your customer gets a personal thank-you text with a direct link to leave an honest Google review. They tap the link, write about the job, and choose whether to post. You spend less time chasing reviews. And the next homeowner can see what it’s like to hire you. Want to see it for your business? Get a free demo at RevolutionAI.pro.</p></details>
+      <DemoLink focus="reviews">Request a reviews demo</DemoLink>
+    </div>
+  </dialog>;
+}
+
+function Katie({modal}) {
+  const [state,setState]=useState("idle");
+  const timer=useRef();
+  useEffect(()=>()=>clearInterval(timer.current),[]);
+  function launch() {
+    clearInterval(timer.current);
+    setState("loading");
+    let script=document.getElementById("revolution-voice");
+    if(!script) {
+      script=document.createElement("script");
+      script.id="revolution-voice";
+      script.src="https://widgets.leadconnectorhq.com/loader.js";
+      script.dataset.resourcesUrl="https://widgets.leadconnectorhq.com/chat-widget/loader.js";
+      script.dataset.widgetId="6976c17e639c142ec5a07dbc";
+      script.onerror=()=>{script.remove(); clearInterval(timer.current); setState("error")};
+      document.body.appendChild(script);
+    }
+    let tries=0;
+    timer.current=setInterval(()=>{
+      const w=window.leadConnector?.chatWidget;
+      if(document.querySelector("chat-widget") && w?.openWidget) {
+        try {
+          w.openWidget();
+          setState("ready");
+          clearInterval(timer.current);
+          modal.current.close();
+          return;
+        } catch { /* Wait for the native widget to finish initializing. */ }
+      }
+      if(++tries>240) {clearInterval(timer.current);setState("error")}
+    },250);
+  }
+  return <>
+    <button className="voice-launcher" onClick={()=>{document.querySelector(".sample audio")?.pause();modal.current.showModal()}} aria-haspopup="dialog"><Mic size={19}/> Talk to Katie</button>
+    <dialog ref={modal} aria-labelledby="voice-title" onClose={()=>{clearInterval(timer.current);setState(s=>s==="loading"?"idle":s)}} onClick={e=>{if(e.target===modal.current) modal.current.close()}}>
+      <div className="dialog-body assistant">
+        <div className="spread"><p className="kicker">RevolutionAI voice agent</p><button aria-label="Close voice options" className="close-btn" onClick={()=>modal.current.close()}><X/></button></div>
+        <h2 id="voice-title">Talk to Katie</h2>
+        <p>Ask our AI assistant about your business. Try asking one of these questions.</p>
+        <div className="prompts">
+          <p>“How would you ask for a Google review after a job?”</p>
+          <p>“Can you answer calls while I’m on a roof?”</p>
+          <p>“How do I set up a free demo?”</p>
+        </div>
+        <button className="action gold" disabled={state==="loading"} onClick={launch}><Mic size={19}/>{state==="loading"?"Opening voice chat…":"Start voice chat"}</button>
+        <p className="fine" role="status">{state==="error"?"Voice chat didn’t open. Try again or call below.":"The next window asks for contact details. Review the checked messaging option before continuing. Allow microphone access when prompted."}</p>
+        <a className="action ink" href={phone}><PhoneCall size={18}/> Call (414) 261-4582</a>
+        <a className="text-link" href="/book">Request a free demo <ArrowRight size={16}/></a>
+      </div>
+    </dialog>
+  </>;
+}
+
+function VoiceSample({talk}) {
+  return <section className="audio-strip"><div className="shell">
+    <div><p className="kicker">AI receptionist</p><h2>Hear how a call sounds.</h2>
+    <button className="text-link" onClick={talk}><Mic size={18}/> Talk to Katie yourself <ArrowRight size={17}/></button></div>
+    <SampleCall/>
+  </div></section>;
 }
 
 const scenarios = [
   {name:"HVAC", icon:Wind, title:"AC repair", time:"7:42 PM", question:"Hi! Sorry we missed your call. What can we help with?", issue:"Our AC quit. Can you get someone here tomorrow?", answer:"We can come by 8–10 AM or 2–4 PM. Which works better?", reply:"8–10 AM works. Thanks!", result:"AC repair booked", detail:"Tomorrow, 8–10 AM · Reminder scheduled"},
   {name:"Roofing", icon:Home, title:"Roof leak", time:"6:15 AM", question:"Thanks for calling! Do you need a repair or an estimate?", issue:"Our roof is leaking after the storm.", answer:"Is water still coming in? I can alert the crew lead right away.", reply:"Yes, it’s still dripping.", result:"Urgent call sent to the crew lead", detail:"Roof leak · Customer requested a call back"},
-  {name:"Plumbing", icon:Droplets, title:"Slow drain", time:"5:26 PM", question:"Hi! Sorry we missed you. What’s going on?", issue:"The kitchen sink drains really slowly.", answer:"We have an opening tomorrow from 1–3 PM. Would that work?", reply:"Yes, please book it.", result:"Drain service booked", detail:"Tomorrow, 1–3 PM · Reminder scheduled"}
+  {name:"Plumbing", icon:Droplets, title:"Slow drain", time:"5:26 PM", question:"Hi! Sorry we missed you. What’s going on?", issue:"The kitchen sink drains really slowly.", answer:"We have an opening tomorrow from 1–3 PM. Would that work?", reply:"Yes, please book it.", result:"Drain service booked", detail:"Tomorrow, 1–3 PM · Reminder scheduled"},
+  {name:"Electrical",icon:Zap,time:"4:10 PM",question:"Thanks for calling. What project are you planning?",issue:"Can you install an EV charger in my garage?",answer:"We can start with a panel check. Is the garage attached?",reply:"Yes. Could someone call about the estimate?",result:"Estimate call requested",detail:"EV charger · Attached garage · Assigned to estimator"},
+  {name:"Remodeling",icon:Hammer,time:"8:06 PM",question:"Sorry we missed you. Are you calling about an existing quote?",issue:"Yes, can we change the shower door on our quote?",answer:"I can ask your designer to review it. When is a good time to call?",reply:"After 3 tomorrow would be great.",result:"Quote follow-up scheduled",detail:"Shower door options · Tomorrow after 3 PM"},
+  {name:"Landscaping",icon:Trees,time:"9:20 AM",question:"Thanks for calling. What would you like done?",issue:"We need a spring cleanup before our open house.",answer:"Our estimator has an opening Friday at 9. Would that work?",reply:"Yes, see you Friday.",result:"Yard walkthrough booked",detail:"Friday at 9 AM · Estimator notified"}
 ];
 
-function Walkthrough() {
-  const [selected,setSelected] = useState(0);
-  const s = scenarios[selected];
+function Walkthrough({trade,choose}) {
+  const s = scenarios.find(row=>row.name===trades[trade][1]);
   return <section id="how" className="shell section two how">
     <div className="narrative">
-      <p className="kicker">How it works</p>
+      <p className="kicker">Six missed-call examples</p>
       <h2>What happens when you can’t pick up?</h2>
       <ol className="steps">
         {[
@@ -181,11 +274,11 @@ function Walkthrough() {
           ["Your calendar stays up to date", "Customers get a confirmation and a reminder. Your crew gets the job details, ready for the visit."],
         ].map(([title,desc],i)=><li key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{desc}</p></div></li>)}
       </ol>
-      <a className="text-link" href="/quote">Get my free quote <ArrowRight size={18}/></a>
+      <DemoLink focus="calls" trade={trade}>See it for my business</DemoLink>
     </div>
     <div className="simulation" id="pains">
       <div className="selector" role="group" aria-label="Choose a text conversation">
-        {scenarios.map(({name,icon:Icon},i)=><button key={name} aria-pressed={selected === i} onClick={()=>setSelected(i)}><Icon size={17}/>{name}</button>)}
+        {scenarios.map(({name,icon:Icon},i)=><button key={name} aria-pressed={name===s.name} onClick={()=>choose(trades.findIndex(t=>t[1]===name))}><Icon size={17}/>{name}</button>)}
       </div>
       <div className="thread" aria-live="polite" aria-atomic="true" key={s.name}>
         <div className="missed"><PhoneMissed size={16}/> Missed call · {s.time}</div>
@@ -202,13 +295,13 @@ const services = [
   [MessagesSquare, "Instant follow-up", "Text missed callers and respond to leads from your website, ads, and directories while they’re still looking."],
   [CalendarCheck, "Scheduling & reminders", "Offer open time slots, confirm the visit, and remind your customer before the crew heads out."],
   [Clock3, "Estimate follow-up", "Keep open estimates moving with timely check-ins. Stop the sequence when a lead books or opts out."],
-  [Star, "Reviews & repeat jobs", "Ask for a review when a job is done and reconnect when it’s time for seasonal service."],
+  [Star, "Google reviews & repeat jobs", "Send a direct Google review link after each eligible job and reconnect when it’s time for seasonal service."],
   [BarChart3, "Lead tracking", "See who called, who got a reply, and who booked. Track open opportunities in one place."]
 ];
 
 function Services() {
   return <section className="section services" id="solutions"><div className="shell">
-    <div className="services-head"><div><p className="kicker">Our services</p><h2>More than answering the phone.</h2></div>
+    <div className="services-head"><div><p className="kicker">Our services</p><h2>From the first call to the review.</h2></div>
       <p>Start with the work that’s falling through the cracks. We build, test, and manage the follow-up around your crew’s schedule.</p>
     </div>
     <div className="services-grid">
@@ -255,26 +348,28 @@ function Calculator() {
       </div>
       <hr/>
       <p className="fine">Illustrative gross revenue before costs. The starting figures are examples. Your actual results will vary.</p>
-      <QuoteLink />
+      <DemoLink focus="calls" />
     </div>
   </div></section>;
 }
 
 const faqs = [
+  ["Can I start with just Google reviews?", "Yes. We can start with your completed jobs, a thank-you message you approve, and your Google review link. On the demo we’ll check how your team closes out jobs and who can receive a text."],
+  ["Do you guarantee five-star reviews?", "No. Every eligible customer gets the same invitation to share an honest experience, without incentives or screening. Customers choose their own words and rating."],
+  ["What will I see on my demo?", "Pick the part of the job you want to improve. We’ll walk through a customer example, check what works with your current tools and give you a custom quote. The call takes 30 minutes."],
   ["What does it cost?", "Pricing depends on your call volume, the tools you use, and the parts of the job you want automated. We review those with you on a free 30-minute call, then give you a custom quote before you commit."],
   ["Can I keep my current number and CRM?", "We check your phone provider, calendar, and CRM during the free review. We’ll explain which connections work with your current setup and outline any changes before you decide."],
   ["How quickly can we get started?", "Setup typically takes 5–7 business days once we have access to your tools and your scheduling rules. We test the system with you and walk your team through it before launch."],
   ["What happens when a customer needs a person?", "You tell us which requests need a human, who should get the alert, and what to do after hours. Your team gets the details so the customer doesn’t have to start over."],
-  ["Can I decide what the AI says?", "Yes. We write the messages and call flow with you, including how the assistant introduces itself, the questions it asks, and the jobs it can book. You can listen to a scripted example at the top of this page."],
+  ["Can I decide what the AI says?", "Yes. We write the messages and call flow with you, including how the assistant introduces itself, the questions it asks, and the jobs it can book. You can listen to a scripted example in the AI receptionist section."],
   ["Do I have to sign a long-term contract?", "No. The service is month to month. You can cancel anytime."],
 ];
-function Questions() {
-  const chat=useChat();
+function Questions({talk}) {
   return <section className="shell section two faq" id="faq">
     <div>
       <p className="kicker">FAQ</p><h2>Questions before you get started?</h2>
-      <button className="text-link" disabled={chat.state==="loading"} onClick={chat.open}><MessageSquare size={18}/>{chat.state==="loading" ? "Opening chat…" : chat.state==="error" ? "Email us instead" : "Chat with us"}</button>
-      {chat.state==="error" && <p role="status">Chat couldn’t load. Reach us at <a href={'mailto:'+email}>{email}</a>.</p>}
+      <button className="text-link" onClick={talk}><Mic size={18}/> Ask Katie, our AI voice agent</button>
+      <a className="text-link" href="/quote">Get a custom quote <ArrowRight size={16}/></a>
     </div>
     <div>{faqs.map(([question, answer]) => <details key={question}><summary>{question}<Plus size={20}/></summary><p>{answer}</p></details>)}</div>
   </section>;
@@ -329,7 +424,98 @@ export function Quote() {
   </div>;
 }
 
+function weekdays() {
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",month:"numeric",day:"numeric",year:"numeric"}).formatToParts(new Date());
+  const values=Object.fromEntries(parts.map(p=>[p.type,+p.value]));
+  const date=new Date(Date.UTC(values.year,values.month-1,values.day,18));
+  const days=[];
+  while(days.length<7) {
+    date.setUTCDate(date.getUTCDate()+1);
+    if(date.getUTCDay()!==0 && date.getUTCDay()!==6) days.push(date.toLocaleDateString("en-US",{timeZone:"America/Chicago",weekday:"short",month:"short",day:"numeric",year:"numeric"}));
+  }
+  return days;
+}
+
+export function Book() {
+  const [focus,setFocus]=useState("all");
+  const [trade,setTrade]=useState("");
+  const [days,setDays]=useState([]);
+  const [day,setDay]=useState("First available");
+  const [time,setTime]=useState("Flexible");
+  const [details,setDetails]=useState(false);
+  const panel=useRef();
+  const [loading,setLoading]=useState(true);
+  useEffect(()=>{
+    const q=new URLSearchParams(location.search);
+    if(Object.hasOwn(demoTopics,q.get("focus")))setFocus(q.get("focus"));
+    if(trades.some(([,label])=>label===q.get("trade")))setTrade(q.get("trade"));
+    setDays(weekdays());
+  },[]);
+  const note="Free 30-minute demo request — "+demoTopics[focus]+(trade?" ("+trade+")":"")+". Preferred day — "+day+". Time — "+time+" (Central). Please contact me to confirm.";
+  const url=formURL+"?"+new URLSearchParams({multi_line_22kx:note});
+  function next(step) {
+    setLoading(true);
+    setDetails(step);
+    requestAnimationFrame(()=>{panel.current.focus({preventScroll:true});panel.current.scrollIntoView({block:"start"})});
+  }
+  return <div className="revolution">
+    <Header back/>
+    <main id="main" className="quote-page demo-page">
+      <div className="shell two">
+        <div className="quote-intro">
+          <p className="kicker">Free 30-minute demo</p>
+          <h1>See it work for your business.</h1>
+          <p className="intro">Choose what you want to see and when you’d like to talk. We’ll contact you to confirm a time.</p>
+          <ul>
+            <li><CheckCircle2/> Preview a review request in your company’s voice.</li>
+            <li><CheckCircle2/> Walk through a call, a booking or an open estimate.</li>
+            <li><CheckCircle2/> Get a custom quote with no obligation.</li>
+          </ul>
+          <a href={phone} className="text-link phone-direct"><PhoneCall size={17}/> (414) 261-4582</a>
+        </div>
+        <section ref={panel} tabIndex="-1" className={details?"form-wrap":"planner"} aria-label="Demo request">
+          {!details ? <>
+            <p className="kicker">Step 1 of 2</p>
+            <fieldset><legend>What should we show you?</legend>
+              <div className="topics">{Object.entries(demoTopics).map(([key,text],i)=>{
+                const Icon=[Star,PhoneCall,Clock3,CalendarCheck][i];
+                return <button key={key} aria-pressed={focus===key} onClick={()=>setFocus(key)}><Icon size={20}/>{text}</button>;
+              })}</div>
+            </fieldset>
+            <label>Preferred day<select value={day} onChange={e=>setDay(e.target.value)}><option>First available</option>{days.map(d=><option key={d}>{d}</option>)}<option>Another day</option></select></label>
+            <label>Preferred time (Central)<select value={time} onChange={e=>setTime(e.target.value)}>{["Flexible","Morning","Afternoon","Early evening"].map(t=><option key={t}>{t}</option>)}</select></label>
+            <button className="action gold" onClick={()=>next(true)}>Continue to contact details <ArrowRight size={18}/></button>
+            <p className="legend">Your preference is a request. No time is reserved yet.</p>
+          </> : <>
+            <div className="form-title">
+              <div className="spread"><span>Step 2 of 2</span><button onClick={()=>next(false)}>Edit preferences</button></div>
+              <h2>Your contact details</h2>
+              <p>{demoTopics[focus]}{trade&&" · "+trade} · {day} · {time} (Central)</p>
+              <p>Use the quote button below to request your free demo and pricing. Only email and phone are required. Text consent is optional.</p>
+              <a href={url} rel="noopener noreferrer" target="_blank">Open form in a new tab <ArrowUpRight size={14}/></a>
+            </div>
+            {loading && <p className="form-loading" role="status">Loading contact form…</p>}
+            <iframe title="Request a demo and quote" src={url} onLoad={()=>setLoading(false)}/>
+            <p className="form-support">Having trouble? <a href={'mailto:'+email+'?subject=Free%20demo&body='+encodeURIComponent(note)}>Email {email}</a></p>
+          </>}
+        </section>
+      </div>
+    </main>
+    <Footer/>
+  </div>;
+}
+
+
 export default function RevolutionAILanding() {
+  const [trade,setTrade]=useState(0);
+  const movie=useRef(), voice=useRef();
+  const talk=()=>{document.querySelector(".sample audio")?.pause();voice.current.showModal()};
+  const watch=()=>{
+    document.querySelector(".sample audio")?.pause();
+    movie.current.showModal();
+    const v=movie.current.querySelector("video");
+    v.play().catch(()=>{ /* Controls and transcript remain available. */ });
+  };
   useEffect(()=>{
     function handleAnchor() {
       if (['#contact','#audit-form'].includes(location.hash)) location.replace('/quote' + location.search);
@@ -341,26 +527,37 @@ export default function RevolutionAILanding() {
     for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) {
       if (incoming.get(key)) tags.set(key, incoming.get(key).slice(0,200));
     }
-    if (tags.size) document.querySelectorAll('a[href="/quote"]').forEach(a => { a.search = tags.toString(); });
+    function attribute(e) {
+      const a=e.target.closest?.('a[href^="/book"],a[href^="/quote"]');
+      if(!a || !tags.size) return;
+      const url=new URL(a.href);
+      tags.forEach((v,k)=>url.searchParams.set(k,v));
+      a.href=url.href;
+    }
+    document.addEventListener("click",attribute,true);
     window.addEventListener('hashchange',handleAnchor);
-    return () => window.removeEventListener('hashchange',handleAnchor);
+    return () => {document.removeEventListener("click",attribute,true);window.removeEventListener("hashchange",handleAnchor)};
   },[]);
   return <div className="revolution">
-    <Header/>
+    <Header talk={talk}/>
     <main id="main">
-      <div id="top"><Hero/></div>
-      <Walkthrough/>
+      <div id="top"><Hero watch={watch} talk={talk}/></div>
+      <ReviewDemo watch={watch} trade={trade} choose={setTrade}/>
+      <VoiceSample talk={talk}/>
+      <Walkthrough trade={trade} choose={setTrade}/>
       <Services/>
       <Calculator/>
-      <Questions/>
+      <Questions talk={talk}/>
       <section className="closing">
         <div className="shell"><div>
-          <p className="kicker">Free 30-minute review</p>
-          <h2>Which calls are you missing?</h2>
-          <p>On a free 30-minute call, we’ll review your lead flow, show you where a faster reply could help, and give you a custom quote.</p>
-        </div><QuoteLink/></div>
+          <p className="kicker">Free 30-minute demo</p>
+          <h2>Bring one job. We’ll show you the follow-up.</h2>
+          <p>Walk through the first call, the booked visit and the Google review request with our Milwaukee team. Get a quote built around your business.</p>
+        </div><DemoLink/></div>
       </section>
     </main>
+    <Movie modal={movie}/>
+    <Katie modal={voice}/>
     <Footer/>
   </div>;
 }
